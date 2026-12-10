@@ -21,7 +21,8 @@ async function loadHealth() {
     const res = await fetch('/health');
     const data = await res.json();
     if (res.ok) {
-      healthBadge.textContent = `Healthy (${data.storage})`;
+      const versionLabel = data.version ? ` · ${data.version}` : '';
+      healthBadge.textContent = `Healthy (${data.storage}${versionLabel})`;
       healthBadge.className = 'badge badge-ok';
     } else {
       healthBadge.textContent = 'Degraded';

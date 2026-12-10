@@ -18,6 +18,7 @@ function createApp(store = createStore()) {
       const dbHealth = await store.checkHealth();
       res.status(200).json({
         status: 'ok',
+        version: process.env.APP_VERSION || 'dev',
         uptime: Math.floor(process.uptime()),
         ...dbHealth,
       });

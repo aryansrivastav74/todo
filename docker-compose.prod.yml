@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: todo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-todouser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-todopass}
+      POSTGRES_DB: ${POSTGRES_DB:-tododb}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - todo-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-todouser} -d ${POSTGRES_DB:-tododb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ghcr.io/aryansrivastav74/todo:${IMAGE_TAG:-latest}
+    container_name: todo-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-todouser}:${POSTGRES_PASSWORD:-todopass}@db:5432/${POSTGRES_DB:-tododb}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    networks:
+      - todo-net
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: todo-watchtower
+    restart: unless-stopped
+    environment:
+      # Required on Docker Engine 29+ (minimum supported API version is 1.44)
+      DOCKER_API_VERSION: "1.44"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_POLL_INTERVAL: "30"
+      WATCHTOWER_LABEL_ENABLE: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Uncomment below if your GHCR package is private and you ran `docker login ghcr.io`:
+      # - ${HOME}/.docker/config.json:/config.json:ro
+
+volumes:
+  pgdata:
+
+networks:
+  todo-net:
+    driver: bridge
+

@@ -26,6 +26,10 @@ COPY --from=deps --chown=appuser:appgroup /app/node_modules ./node_modules
 COPY --chown=appuser:appgroup package.json ./
 COPY --chown=appuser:appgroup src ./src
 
+# Placed after COPY so per-commit APP_VERSION changes do not bust image layers
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 USER appuser
 
 EXPOSE 3000

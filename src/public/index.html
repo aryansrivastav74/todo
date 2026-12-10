@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo App — Docker &amp; CI/CD KT</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>Todo App</h1>
+        <p class="subtitle">Docker &amp; CI/CD Knowledge Transfer Demo</p>
+      </div>
+      <span id="health-badge" class="badge badge-loading">Checking...</span>
+    </header>
+
+    <form id="todo-form" class="todo-form" autocomplete="off">
+      <input
+        id="todo-input"
+        type="text"
+        placeholder="Add a new task..."
+        maxlength="255"
+        required
+      />
+      <button type="submit">Add</button>
+    </form>
+
+    <p id="error-banner" class="error-banner hidden"></p>
+
+    <section class="stats" id="stats"></section>
+    <ul id="todo-list" class="todo-list"></ul>
+    <p id="empty-state" class="empty-state hidden">No todos yet. Add your first task above!</p>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
